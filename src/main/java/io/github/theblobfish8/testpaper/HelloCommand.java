@@ -2,6 +2,7 @@ package io.github.theblobfish8.testpaper;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.theblobfish8.testpaper.Item.CustomItemManager;
+import io.github.theblobfish8.testpaper.Item.Items.Backpack;
 import io.github.theblobfish8.testpaper.Item.Items.Wand;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -27,6 +28,8 @@ final class HelloCommand implements BasicCommand {
         try {
             Player player = source.getPlayerOrThrow();
             ItemStack item = customItemManager.getHandler(Wand.class).getItem(player);
+            player.getInventory().addItem(item);
+            item = customItemManager.getHandler(Backpack.class).getItem(player);
             player.getInventory().addItem(item);
         } catch (CommandSyntaxException e) {
             source.getSender().sendMessage(Component.text("Unable to create wand!", NamedTextColor.RED));
