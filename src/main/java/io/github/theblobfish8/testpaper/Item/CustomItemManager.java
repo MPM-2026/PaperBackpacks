@@ -1,5 +1,6 @@
 package io.github.theblobfish8.testpaper.Item;
 
+import io.github.theblobfish8.testpaper.Item.Items.Backpack;
 import io.github.theblobfish8.testpaper.Item.Items.Wand;
 import io.github.theblobfish8.testpaper.TestPaper;
 
@@ -14,6 +15,7 @@ public class CustomItemManager {
         this.plugin = plugin;
 
         registerHandler(new Wand(plugin));
+        registerHandler(new Backpack(plugin));
     }
 
     public void registerHandler(AbstractItem... handlers) {

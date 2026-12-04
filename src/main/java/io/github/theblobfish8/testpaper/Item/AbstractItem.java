@@ -21,11 +21,11 @@ public abstract class AbstractItem implements Listener {
         this.material = material;
     }
 
-    public boolean isApplicable(ItemStack stack) {
-        if (stack == null) return false;
-        if (!stack.hasItemMeta()) return false;
+    public boolean isApplicable(ItemStack itemStack) {
+        if (itemStack == null) return false;
+        if (!itemStack.hasItemMeta()) return false;
 
-        ItemMeta meta = stack.getItemMeta();
+        ItemMeta meta = itemStack.getItemMeta();
         PersistentDataContainer container = meta.getPersistentDataContainer();
 
         String persistentID = container.get(new NamespacedKey(plugin, "ITEM_ID"), PersistentDataType.STRING);
@@ -44,5 +44,5 @@ public abstract class AbstractItem implements Listener {
         return generateItem(stack, player);
     }
 
-    protected abstract ItemStack generateItem(ItemStack stack, Player player);
+    protected abstract ItemStack generateItem(ItemStack itemStack, Player player);
 }
