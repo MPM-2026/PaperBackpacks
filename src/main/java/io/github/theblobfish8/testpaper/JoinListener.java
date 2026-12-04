@@ -1,4 +1,4 @@
-package com.example.exampleplugin;
+package io.github.theblobfish8.testpaper;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;

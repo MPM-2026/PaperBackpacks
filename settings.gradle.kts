@@ -4,5 +4,5 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
-// This is your plugin's name. It's also the jar's name: build/libs/ExamplePlugin.jar
-rootProject.name = "ExamplePlugin"
+// This is your plugin's name. It's also the jar's name: build/libs/TestPaper.jar
+rootProject.name = "TestPaper"

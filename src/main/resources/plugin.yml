@@ -1,7 +1,7 @@
 # name and version are filled in by Gradle (see build.gradle.kts).
 name: ${name}
 version: '${version}'
-main: com.example.exampleplugin.ExamplePlugin
+main: io.github.theblobfish8.testpaper.TestPaper
 # Paper 26.3. Must be a quoted string.
 api-version: '26.3'
 description: Example plugin from the server template
