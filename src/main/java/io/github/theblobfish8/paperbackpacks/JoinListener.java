@@ -1,4 +1,4 @@
-package io.github.theblobfish8.testpaper;
+package io.github.theblobfish8.paperbackpacks;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;

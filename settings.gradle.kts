@@ -5,4 +5,4 @@ plugins {
 }
 
 // This is your plugin's name. It's also the jar's name: build/libs/TestPaper.jar
-rootProject.name = "TestPaper"
+rootProject.name = "PaperBackpacks"

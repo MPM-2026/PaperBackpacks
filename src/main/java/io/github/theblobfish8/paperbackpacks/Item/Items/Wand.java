@@ -1,6 +1,6 @@
-package io.github.theblobfish8.testpaper.Item.Items;
+package io.github.theblobfish8.paperbackpacks.Item.Items;
 
-import io.github.theblobfish8.testpaper.Item.AbstractItem;
+import io.github.theblobfish8.paperbackpacks.Item.AbstractItem;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;

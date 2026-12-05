@@ -1,4 +1,4 @@
-package io.github.theblobfish8.testpaper.Item;
+package io.github.theblobfish8.paperbackpacks.Item;
 
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;

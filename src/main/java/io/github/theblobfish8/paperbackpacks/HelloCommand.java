@@ -1,9 +1,9 @@
-package io.github.theblobfish8.testpaper;
+package io.github.theblobfish8.paperbackpacks;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import io.github.theblobfish8.testpaper.Item.CustomItemManager;
-import io.github.theblobfish8.testpaper.Item.Items.Backpack;
-import io.github.theblobfish8.testpaper.Item.Items.Wand;
+import io.github.theblobfish8.paperbackpacks.Item.CustomItemManager;
+import io.github.theblobfish8.paperbackpacks.Item.Items.Backpack;
+import io.github.theblobfish8.paperbackpacks.Item.Items.Wand;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;

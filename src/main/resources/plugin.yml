@@ -1,8 +1,7 @@
 # name and version are filled in by Gradle (see build.gradle.kts).
 name: ${name}
 version: '${version}'
-main: io.github.theblobfish8.testpaper.TestPaper
+main: io.github.theblobfish8.paperbackpacks.PaperBackpacks
 # Paper 26.3. Must be a quoted string.
 api-version: '26.3'
-description: Example plugin from the server template
-# Commands are registered in code (registerCommand), so there's no commands: section here.
+description: Adds backpacks to paper
