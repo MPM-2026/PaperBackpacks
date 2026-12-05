@@ -5,17 +5,22 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.Recipe;
+import org.bukkit.inventory.ShapelessRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Example implementation of a fairly simple item using the ItemManager
+ */
 public class Wand extends AbstractItem {
 
 	public Wand(JavaPlugin plugin) {
@@ -23,20 +28,23 @@ public class Wand extends AbstractItem {
 	}
 
 	@Override
-	protected ItemStack generateItem(ItemStack itemStack, Player player) {
-		ItemMeta meta = itemStack.getItemMeta();
+	protected ItemMeta configureItem(ItemMeta meta) {
 
 		meta.displayName(Component.text("Wand", NamedTextColor.AQUA)
 				.decoration(TextDecoration.ITALIC, false));
 		meta.lore(List.of(Component.text("Does cool stuff", NamedTextColor.GRAY)));
 
-		itemStack.setItemMeta(meta);
-		return itemStack;
+		return meta;
 	}
 
 	@Override
-	protected Recipe generateRecipe() {
-		return null;
+	protected List<Recipe> generateRecipes() {
+		ShapelessRecipe recipe = new ShapelessRecipe(new NamespacedKey(plugin, "wand_recipe"), createRecipeTemplate());
+
+		recipe.addIngredient(1, Material.STICK);
+		recipe.addIngredient(1, Material.GOLD_INGOT);
+
+		return List.of(recipe);
 	}
 
 	@EventHandler

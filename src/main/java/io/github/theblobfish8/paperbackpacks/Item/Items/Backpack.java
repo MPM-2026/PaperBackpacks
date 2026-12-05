@@ -21,6 +21,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -40,29 +41,24 @@ public class Backpack extends AbstractItem {
 	}
 
 	@Override
-	protected ItemStack generateItem(ItemStack itemStack, Player player) {
+	protected ItemMeta configureItem(ItemMeta meta) {
+		meta.displayName(Component.text("Backpack").decoration(TextDecoration.ITALIC, false));
+		meta.setMaxStackSize(1);
 
-		itemStack.editPersistentDataContainer(pdc -> {
-			pdc.set(uuidKey, PersistentDataType.STRING, UUID.randomUUID().toString());
-		});
-
-
-		return itemStack;
+		return meta;
 	}
 
 	@Override
-	public ItemStack configureTemplate(ItemStack stack) {
-		ItemMeta meta = stack.getItemMeta();
-		meta.displayName(Component.text("Backpack").decoration(TextDecoration.ITALIC, false));
-		meta.setMaxStackSize(1);
-		stack.setItemMeta(meta);
+	protected ItemStack initializeItem(ItemStack stack, Player player) {
+		stack.editPersistentDataContainer(pdc ->
+				pdc.set(uuidKey, PersistentDataType.STRING, UUID.randomUUID().toString()));
 
 		return stack;
 	}
 
 	@Override
-	protected Recipe generateRecipe() {
-		ShapedRecipe recipe = new ShapedRecipe(new NamespacedKey(plugin, "backpack"), getTemplate());
+	protected List<Recipe> generateRecipes() {
+		ShapedRecipe recipe = new ShapedRecipe(new NamespacedKey(plugin, "backpack_recipe"), createRecipeTemplate());
 		recipe.shape(
 				"SLS",
 				"SCS",
@@ -72,7 +68,7 @@ public class Backpack extends AbstractItem {
 		recipe.setIngredient('L', Material.LEATHER);
 		recipe.setIngredient('C', Material.CHEST);
 
-		return recipe;
+		return List.of(recipe);
 	}
 
 	@EventHandler
@@ -86,10 +82,9 @@ public class Backpack extends AbstractItem {
 		String id = itemStack.getPersistentDataContainer().get(uuidKey, PersistentDataType.STRING);
 		if (id == null) {
 			id = UUID.randomUUID().toString();
-			String newid = id;
-			itemStack.editPersistentDataContainer(pdc -> {
-				pdc.set(uuidKey, PersistentDataType.STRING, newid);
-			});
+			String newID = id;
+			itemStack.editPersistentDataContainer(pdc ->
+					pdc.set(uuidKey, PersistentDataType.STRING, newID));
 
 			if (event.getHand() == EquipmentSlot.OFF_HAND) {
 				player.getInventory().setItemInOffHand(itemStack);
@@ -132,9 +127,8 @@ public class Backpack extends AbstractItem {
 
 		ItemStack[] contents = event.getInventory().getContents();
 		byte[] serialized = ItemStack.serializeItemsAsBytes(contents);
-		item.editPersistentDataContainer(pdc -> {
-			pdc.set(backpackKey, PersistentDataType.BYTE_ARRAY, serialized);
-		});
+		item.editPersistentDataContainer(pdc ->
+				pdc.set(backpackKey, PersistentDataType.BYTE_ARRAY, serialized));
 
 		sessions.remove(event.getInventory());
 	}
@@ -167,7 +161,7 @@ public class Backpack extends AbstractItem {
 
 	private static @Nullable ItemStack getMovedItem(InventoryClickEvent event, InventoryView backpack) {
 		boolean clickedBackpack = event.getClickedInventory() == backpack.getTopInventory();
-		ItemStack movedItem = switch (event.getAction()) {
+		return switch (event.getAction()) {
 			case PLACE_ALL, PLACE_SOME, PLACE_ONE, SWAP_WITH_CURSOR -> clickedBackpack ? event.getCursor() : null;
 			case MOVE_TO_OTHER_INVENTORY -> clickedBackpack ? null : event.getCurrentItem();
 			case HOTBAR_SWAP -> {
@@ -181,7 +175,6 @@ public class Backpack extends AbstractItem {
 			}
 			default -> null;
 		};
-		return movedItem;
 	}
 
 	@EventHandler
