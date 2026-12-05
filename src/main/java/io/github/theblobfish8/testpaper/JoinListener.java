@@ -6,12 +6,14 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 
-/** Greets players when they join. */
+/**
+ * Greets players when they join.
+ */
 final class JoinListener implements Listener {
 
-    @EventHandler
-    public void onJoin(PlayerJoinEvent event) {
-        event.getPlayer().sendMessage(
-                Component.text("Welcome! Try /hello", NamedTextColor.GOLD));
-    }
+	@EventHandler
+	public void onJoin(PlayerJoinEvent event) {
+		event.getPlayer().sendMessage(
+				Component.text("Welcome! Try /hello", NamedTextColor.GOLD));
+	}
 }

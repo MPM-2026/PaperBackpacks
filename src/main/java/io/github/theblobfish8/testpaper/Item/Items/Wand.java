@@ -17,32 +17,32 @@ import java.util.Random;
 
 public class Wand extends AbstractItem {
 
-    public Wand(JavaPlugin plugin) {
-        super(plugin, "Wand", Material.STICK);
-    }
+	public Wand(JavaPlugin plugin) {
+		super(plugin, "Wand", Material.STICK);
+	}
 
-    @Override
-    protected ItemStack generateItem(ItemStack itemStack, Player player) {
-        ItemMeta meta = itemStack.getItemMeta();
+	@Override
+	protected ItemStack generateItem(ItemStack itemStack, Player player) {
+		ItemMeta meta = itemStack.getItemMeta();
 
-        meta.displayName(Component.text("Wand", NamedTextColor.AQUA)
-                .decoration(TextDecoration.ITALIC, false));
-        meta.lore(List.of(Component.text("Does cool stuff", NamedTextColor.GRAY)));
+		meta.displayName(Component.text("Wand", NamedTextColor.AQUA)
+				.decoration(TextDecoration.ITALIC, false));
+		meta.lore(List.of(Component.text("Does cool stuff", NamedTextColor.GRAY)));
 
-        itemStack.setItemMeta(meta);
-        return itemStack;
-    }
+		itemStack.setItemMeta(meta);
+		return itemStack;
+	}
 
-    @EventHandler
-    public void onInteract(PlayerInteractEvent event) {
-        Player player = event.getPlayer();
-        ItemStack item = player.getInventory().getItemInMainHand();
+	@EventHandler
+	public void onInteract(PlayerInteractEvent event) {
+		Player player = event.getPlayer();
+		ItemStack item = player.getInventory().getItemInMainHand();
 
-        if (!isApplicable(item)) return;
+		if (!isApplicable(item)) return;
 
-        Random rand = new Random();
-        for (int i = 0; i < 10; i++) {
-            player.getWorld().strikeLightning(player.getLocation().add(rand.nextInt(-10, 10), rand.nextInt(-10, 10), rand.nextInt(-10, 10)));
-        }
-    }
+		Random rand = new Random();
+		for (int i = 0; i < 10; i++) {
+			player.getWorld().strikeLightning(player.getLocation().add(rand.nextInt(-10, 10), rand.nextInt(-10, 10), rand.nextInt(-10, 10)));
+		}
+	}
 }
