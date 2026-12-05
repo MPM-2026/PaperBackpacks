@@ -1,6 +1,6 @@
 package io.github.theblobfish8.paperbackpacks.Item;
 
-import io.github.theblobfish8.paperbackpacks.Item.Items.Backpack;
+import io.github.theblobfish8.paperbackpacks.Item.Items.Backpack_Small;
 import io.github.theblobfish8.paperbackpacks.Item.Items.Wand;
 import io.github.theblobfish8.paperbackpacks.PaperBackpacks;
 import org.bukkit.inventory.Recipe;
@@ -35,7 +35,7 @@ public class CustomItemManager {
 		// ADD ITEMS HERE ==============================================================================================
 		registerHandler(
 				new Wand(plugin),
-				new Backpack(plugin)
+				new Backpack_Small(plugin)
 		);
 	}
 
@@ -69,9 +69,11 @@ public class CustomItemManager {
 	 * @param <T> The type of
 	 * @return The handler, or null if not found
 	 */
+	@SuppressWarnings("unused")
 	public <T> T getHandler(Class<? extends T> c) {
 		for (AbstractItem item : itemRegistry) {
 			if (item.getClass().equals(c)) {
+				//noinspection unchecked
 				return (T) item;
 			}
 		}
@@ -84,6 +86,7 @@ public class CustomItemManager {
 	 * @param itemID The itemID
 	 * @return the item handler, or null if not found
 	 */
+	@SuppressWarnings("unused")
 	public AbstractItem getHandler(String itemID) {
 		for (AbstractItem item : itemRegistry) {
 			if (item.itemID.equals(itemID)) {
