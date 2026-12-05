@@ -1,0 +1,8 @@
+# name and version are filled in by Gradle (see build.gradle.kts).
+name: ${name}
+version: '${version}'
+main: com.example.exampleplugin.ExamplePlugin
+# Paper 26.3. Must be a quoted string.
+api-version: '26.3'
+description: Example plugin from the server template
+# Commands are registered in code (registerCommand), so there's no commands: section here.

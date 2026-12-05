@@ -1,0 +1,22 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Kotlin DSL caches
+.kotlin/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# run-paper test server (worlds, logs, eula.txt, downloaded jars)
+run/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
