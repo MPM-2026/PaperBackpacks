@@ -13,5 +13,6 @@ customization, and item generation from commands.
 
 ### Examples
 
-Wand is simple example of using Abstract Item, with a recipe, custom name, and interaction event.
+Wand is simple example of using Abstract Item, with a recipe, custom name, and interaction event. It has a lot of
+comments to explain what is going on
 Backpack also implements AbstractItem, but is significantly more complicated
