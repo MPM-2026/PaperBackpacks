@@ -3,6 +3,7 @@ package io.github.theblobfish8.paperbackpacks.Item.Items;
 import io.github.theblobfish8.paperbackpacks.Item.AbstractItem;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -20,9 +21,8 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
+
 
 public abstract class AbstractBackpack extends AbstractItem {
 	NamespacedKey backpackKey;
@@ -147,8 +147,32 @@ public abstract class AbstractBackpack extends AbstractItem {
 		// if the uuids don't match, wrong backpack, don't save
 		if (!session.uuid().toString().equals(savedUUID)) return;
 
-		// serialize and save the contents of the backpack into persistent storage
 		ItemStack[] contents = event.getInventory().getContents();
+		List<Component> contentLore = new ArrayList<>();
+		item.lore(List.of(Component.text("")));
+
+		int extraCount = 0;
+		for (ItemStack content : contents) {
+			if (content == null) continue;
+			if (contentLore.size() < 5) {
+				contentLore.add(Component.text(content.getAmount(), NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false).append(
+						Component.text(" x ", NamedTextColor.WHITE)).decoration(TextDecoration.ITALIC, false).append(
+						content.effectiveName())
+				);
+			} else {
+				extraCount++;
+			}
+		}
+
+		if (extraCount > 0) {
+			contentLore.add(Component.text("and ", NamedTextColor.WHITE).append(
+					Component.text(extraCount, NamedTextColor.WHITE)).append(
+					Component.text(" more...")));
+		}
+
+		item.lore(contentLore);
+
+
 		byte[] serialized = ItemStack.serializeItemsAsBytes(contents);
 		item.editPersistentDataContainer(pdc ->
 				pdc.set(backpackKey, PersistentDataType.BYTE_ARRAY, serialized));
