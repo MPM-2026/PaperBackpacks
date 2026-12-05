@@ -3,6 +3,7 @@ package io.github.theblobfish8.paperbackpacks.Item;
 import io.github.theblobfish8.paperbackpacks.Item.Items.Backpack;
 import io.github.theblobfish8.paperbackpacks.Item.Items.Wand;
 import io.github.theblobfish8.paperbackpacks.PaperBackpacks;
+import org.bukkit.inventory.Recipe;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -14,8 +15,13 @@ public class CustomItemManager {
 	public CustomItemManager(PaperBackpacks plugin) {
 		this.plugin = plugin;
 
-		registerHandler(new Wand(plugin));
-		registerHandler(new Backpack(plugin));
+
+		registerHandler(
+				new Wand(plugin),
+				new Backpack(plugin)
+		);
+
+		registerRecipes();
 	}
 
 	public void registerHandler(AbstractItem... handlers) {
@@ -45,5 +51,14 @@ public class CustomItemManager {
 			}
 		}
 		return null;
+	}
+
+	public void registerRecipes() {
+		for (AbstractItem handler : itemRegistry) {
+			Recipe recipe = handler.generateRecipe();
+			if (recipe != null && !plugin.getServer().addRecipe(recipe)) {
+				plugin.getLogger().warning("Failed to register recipe for " + handler.itemID);
+			}
+		}
 	}
 }

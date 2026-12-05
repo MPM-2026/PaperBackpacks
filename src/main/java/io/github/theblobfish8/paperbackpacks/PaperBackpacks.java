@@ -13,12 +13,6 @@ public final class PaperBackpacks extends JavaPlugin implements Listener {
 
 		registerListener(this);
 
-		// Commands: /hello
-		registerCommand("hello", "Says hello back to you", new HelloCommand(customItemManager));
-
-		// Listeners: welcome message on join
-		getServer().getPluginManager().registerEvents(new JoinListener(), this);
-
 		getLogger().info(getName() + " " + getPluginMeta().getVersion() + " enabled");
 	}
 

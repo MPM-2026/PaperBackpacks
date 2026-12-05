@@ -9,6 +9,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.Recipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -31,6 +32,11 @@ public class Wand extends AbstractItem {
 
 		itemStack.setItemMeta(meta);
 		return itemStack;
+	}
+
+	@Override
+	protected Recipe generateRecipe() {
+		return null;
 	}
 
 	@EventHandler

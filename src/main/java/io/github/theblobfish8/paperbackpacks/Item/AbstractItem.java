@@ -5,6 +5,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.Recipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -28,7 +29,7 @@ public abstract class AbstractItem implements Listener {
 		ItemMeta meta = itemStack.getItemMeta();
 		PersistentDataContainer container = meta.getPersistentDataContainer();
 
-		String persistentID = container.get(new NamespacedKey(plugin, "ITEM_ID"), PersistentDataType.STRING);
+		String persistentID = container.get(new NamespacedKey(plugin, "item_id"), PersistentDataType.STRING);
 		return itemID.equals(persistentID);
 	}
 
@@ -37,12 +38,27 @@ public abstract class AbstractItem implements Listener {
 		ItemMeta meta = stack.getItemMeta();
 
 		PersistentDataContainer container = meta.getPersistentDataContainer();
-		container.set(new NamespacedKey(plugin, "ITEM_ID"), PersistentDataType.STRING, itemID);
+		container.set(new NamespacedKey(plugin, "item_id"), PersistentDataType.STRING, itemID);
 
 		stack.setItemMeta(meta);
 
 		return generateItem(stack, player);
 	}
 
+	public ItemStack getTemplate() {
+		ItemStack stack = new ItemStack(material);
+		ItemMeta meta = stack.getItemMeta();
+		meta.getPersistentDataContainer().set(
+				new NamespacedKey(plugin, "item_id"), PersistentDataType.STRING, itemID);
+		stack.setItemMeta(meta);
+		return configureTemplate(stack);
+	}
+
+	protected ItemStack configureTemplate(ItemStack stack) {
+		return stack;
+	}
+
 	protected abstract ItemStack generateItem(ItemStack itemStack, Player player);
+
+	protected abstract Recipe generateRecipe();
 }

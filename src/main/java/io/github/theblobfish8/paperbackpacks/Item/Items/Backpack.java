@@ -18,6 +18,7 @@ import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -40,15 +41,38 @@ public class Backpack extends AbstractItem {
 
 	@Override
 	protected ItemStack generateItem(ItemStack itemStack, Player player) {
+
 		itemStack.editPersistentDataContainer(pdc -> {
 			pdc.set(uuidKey, PersistentDataType.STRING, UUID.randomUUID().toString());
 		});
 
-		ItemMeta meta = itemStack.getItemMeta();
-		meta.displayName(Component.text("Backpack").decoration(TextDecoration.ITALIC, false));
-		itemStack.setItemMeta(meta);
 
 		return itemStack;
+	}
+
+	@Override
+	public ItemStack configureTemplate(ItemStack stack) {
+		ItemMeta meta = stack.getItemMeta();
+		meta.displayName(Component.text("Backpack").decoration(TextDecoration.ITALIC, false));
+		meta.setMaxStackSize(1);
+		stack.setItemMeta(meta);
+
+		return stack;
+	}
+
+	@Override
+	protected Recipe generateRecipe() {
+		ShapedRecipe recipe = new ShapedRecipe(new NamespacedKey(plugin, "backpack"), getTemplate());
+		recipe.shape(
+				"SLS",
+				"SCS",
+				"LLL"
+		);
+		recipe.setIngredient('S', Material.STRING);
+		recipe.setIngredient('L', Material.LEATHER);
+		recipe.setIngredient('C', Material.CHEST);
+
+		return recipe;
 	}
 
 	@EventHandler
@@ -59,8 +83,23 @@ public class Backpack extends AbstractItem {
 		if (!event.getAction().isRightClick()) return;
 		if (!isApplicable(itemStack)) return;
 
+		String id = itemStack.getPersistentDataContainer().get(uuidKey, PersistentDataType.STRING);
+		if (id == null) {
+			id = UUID.randomUUID().toString();
+			String newid = id;
+			itemStack.editPersistentDataContainer(pdc -> {
+				pdc.set(uuidKey, PersistentDataType.STRING, newid);
+			});
+
+			if (event.getHand() == EquipmentSlot.OFF_HAND) {
+				player.getInventory().setItemInOffHand(itemStack);
+			} else {
+				player.getInventory().setItemInMainHand(itemStack);
+			}
+		}
+
+		UUID openUUID = UUID.fromString(id);
 		PersistentDataContainerView pdcv = itemStack.getPersistentDataContainer();
-		UUID openUUID = UUID.fromString(pdcv.getOrDefault(uuidKey, PersistentDataType.STRING, ""));
 
 		InventoryView view = MenuType.GENERIC_9X3.builder()
 				.title(Component.text("Backpack"))
@@ -117,6 +156,16 @@ public class Backpack extends AbstractItem {
 			return;
 		}
 
+		ItemStack movedItem = getMovedItem(event, backpack);
+
+		if (movedItem != null &&
+				(isApplicable(movedItem) ||
+						Tag.ITEMS_BUNDLES.isTagged(movedItem.getType()) ||
+						Tag.SHULKER_BOXES.isTagged(movedItem.getType())))
+			event.setCancelled(true);
+	}
+
+	private static @Nullable ItemStack getMovedItem(InventoryClickEvent event, InventoryView backpack) {
 		boolean clickedBackpack = event.getClickedInventory() == backpack.getTopInventory();
 		ItemStack movedItem = switch (event.getAction()) {
 			case PLACE_ALL, PLACE_SOME, PLACE_ONE, SWAP_WITH_CURSOR -> clickedBackpack ? event.getCursor() : null;
@@ -132,12 +181,7 @@ public class Backpack extends AbstractItem {
 			}
 			default -> null;
 		};
-
-		if (movedItem != null &&
-				(isApplicable(movedItem) ||
-						Tag.ITEMS_BUNDLES.isTagged(movedItem.getType()) ||
-						Tag.SHULKER_BOXES.isTagged(movedItem.getType())))
-			event.setCancelled(true);
+		return movedItem;
 	}
 
 	@EventHandler
