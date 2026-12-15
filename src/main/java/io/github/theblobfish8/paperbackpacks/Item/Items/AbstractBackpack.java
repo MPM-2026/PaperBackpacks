@@ -68,6 +68,8 @@ public abstract class AbstractBackpack extends AbstractItem {
 		meta.displayName(Component.text(backpackName).decoration(TextDecoration.ITALIC, false));
 		meta.setMaxStackSize(1);
 
+		meta.setItemModel(NamespacedKey.fromString("paperbackpacks:backpack_small"));
+
 		return meta;
 	}
 
