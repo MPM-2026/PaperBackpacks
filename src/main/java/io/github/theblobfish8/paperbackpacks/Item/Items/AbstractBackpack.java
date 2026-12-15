@@ -94,6 +94,10 @@ public abstract class AbstractBackpack extends AbstractItem {
 		PersistentDataContainerView pdcv = itemStack.getPersistentDataContainer();
 		String id = pdcv.get(uuidKey, PersistentDataType.STRING);
 
+		ItemMeta meta = itemStack.getItemMeta();
+		meta.setItemModel(NamespacedKey.fromString("paperbackpacks:backpack_small_open"));
+		itemStack.setItemMeta(meta);
+
 		// create a new backpack inventory if there isn't one already found
 		if (id == null) {
 			id = UUID.randomUUID().toString();
@@ -173,6 +177,10 @@ public abstract class AbstractBackpack extends AbstractItem {
 		}
 
 		item.lore(contentLore);
+
+		ItemMeta meta = item.getItemMeta();
+		meta.setItemModel(NamespacedKey.fromString("paperbackpacks:backpack_small"));
+		item.setItemMeta(meta);
 
 
 		byte[] serialized = ItemStack.serializeItemsAsBytes(contents);
