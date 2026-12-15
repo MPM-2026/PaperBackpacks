@@ -5,6 +5,7 @@ import io.papermc.paper.persistence.PersistentDataContainerView;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Tag;
@@ -17,6 +18,7 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.Nullable;
@@ -96,6 +98,9 @@ public abstract class AbstractBackpack extends AbstractItem {
 
 		ItemMeta meta = itemStack.getItemMeta();
 		meta.setItemModel(NamespacedKey.fromString("paperbackpacks:backpack_small_open"));
+		CustomModelDataComponent model = meta.getCustomModelDataComponent();
+		model.setColors(List.of(Color.RED));
+		meta.setCustomModelDataComponent(model);
 		itemStack.setItemMeta(meta);
 
 		// create a new backpack inventory if there isn't one already found
@@ -180,6 +185,9 @@ public abstract class AbstractBackpack extends AbstractItem {
 
 		ItemMeta meta = item.getItemMeta();
 		meta.setItemModel(NamespacedKey.fromString("paperbackpacks:backpack_small"));
+		CustomModelDataComponent model = meta.getCustomModelDataComponent();
+		model.setColors(List.of(Color.RED));
+		meta.setCustomModelDataComponent(model);
 		item.setItemMeta(meta);
 
 

@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "paperbackpacks:item/backpack_small_open"
+    "layer0": "paperbackpacks:item/backpack_small_open_base",
+    "layer1": "paperbackpacks:item/backpack_small_open_zipper"
   }
 }
