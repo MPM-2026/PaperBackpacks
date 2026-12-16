@@ -5,7 +5,7 @@ import io.papermc.paper.persistence.PersistentDataContainerView;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import org.bukkit.Color;
+import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Tag;
@@ -99,7 +99,7 @@ public abstract class AbstractBackpack extends AbstractItem {
 		ItemMeta meta = itemStack.getItemMeta();
 		meta.setItemModel(NamespacedKey.fromString("paperbackpacks:backpack_small_open"));
 		CustomModelDataComponent model = meta.getCustomModelDataComponent();
-		model.setColors(List.of(Color.RED));
+		model.setColors(List.of(DyeColor.RED.getColor()));
 		meta.setCustomModelDataComponent(model);
 		itemStack.setItemMeta(meta);
 
@@ -186,7 +186,7 @@ public abstract class AbstractBackpack extends AbstractItem {
 		ItemMeta meta = item.getItemMeta();
 		meta.setItemModel(NamespacedKey.fromString("paperbackpacks:backpack_small"));
 		CustomModelDataComponent model = meta.getCustomModelDataComponent();
-		model.setColors(List.of(Color.RED));
+		model.setColors(List.of(DyeColor.RED.getColor()));
 		meta.setCustomModelDataComponent(model);
 		item.setItemMeta(meta);
 
