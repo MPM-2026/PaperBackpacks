@@ -13,6 +13,8 @@ public final class PaperBackpacks extends JavaPlugin implements Listener {
 
 		registerListener(this);
 
+		getServer().getPluginManager().registerEvents(new ResourcePackListener(this), this);
+
 		getLogger().info(getName() + " " + getPluginMeta().getVersion() + " enabled");
 	}
 
