@@ -7,15 +7,20 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.inventory.*;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class Backpack_Large extends AbstractBackpack {
+	Backpack_Small backpackSmall;
+
 	public Backpack_Large(JavaPlugin plugin) {
 		super(plugin, "large", "Large Backpack", 54, Material.BLAZE_ROD);
+		backpackSmall = new Backpack_Small(plugin);
 	}
+
 
 	@Override
 	public InventoryView createInventoryView(Player player) {
@@ -33,10 +38,8 @@ public class Backpack_Large extends AbstractBackpack {
 				"LLL"
 		);
 
-		ItemStack smallBackpack = new Backpack_Small(plugin).createRecipeTemplate();
-
 		recipe.setIngredient('S', Material.STRING);
-		recipe.setIngredient('B', smallBackpack.getType());
+		recipe.setIngredient('B', backpackSmall.createRecipeTemplate().getType());
 		recipe.setIngredient('L', Material.LEATHER);
 
 		return List.of(recipe);
@@ -44,18 +47,37 @@ public class Backpack_Large extends AbstractBackpack {
 
 	@EventHandler
 	public void onPrepareCraft(PrepareItemCraftEvent event) {
-		if (event.getRecipe() instanceof ShapelessRecipe) {
+		if (!(event.getRecipe() instanceof ShapedRecipe recipe)) return;
+
+		NamespacedKey recipeKey = new NamespacedKey(plugin, itemID + "_recipe");
+		if (!recipe.getKey().equals(recipeKey)) return;
+
+		CraftingInventory inventory = event.getInventory();
+		ItemStack center = inventory.getMatrix()[4];
+
+		if (center == null || !backpackSmall.isApplicable(center)) {
+			inventory.setResult(null);
 			return;
 		}
 
-		List<ItemStack> craftingItems = new ArrayList<>();
-		for (ItemStack stack : event.getInventory().getMatrix()) {
-			if (stack == null || stack.getType().isAir()) {
-				continue;
-			}
-			craftingItems.add(stack);
+		ItemStack result = createItem();
+
+		byte[] serialized = center.getPersistentDataContainer().get(
+				backpackSmall.backpackKey,
+				PersistentDataType.BYTE_ARRAY
+		);
+
+		if (serialized != null) {
+			ItemStack[] contents = ItemStack.deserializeItemsFromBytes(serialized);
+			ItemStack[] expanded = Arrays.copyOf(contents, numSlots);
+
+			result.editPersistentDataContainer(pdc -> pdc.set(
+					backpackKey,
+					PersistentDataType.BYTE_ARRAY,
+					ItemStack.serializeItemsAsBytes(expanded)));
 		}
 
-		plugin.getSLF4JLogger().info("hi");
+		result.lore(center.lore());
+		inventory.setResult(result);
 	}
 }

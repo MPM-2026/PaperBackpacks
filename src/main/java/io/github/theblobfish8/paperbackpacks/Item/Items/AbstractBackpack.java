@@ -27,11 +27,40 @@ import java.util.*;
 
 
 public abstract class AbstractBackpack extends AbstractItem {
+	/**
+	 * Backpack item key, same for every backpack
+	 */
 	NamespacedKey backpackKey;
+
+	/**
+	 * Backpack unique identifier, used to differentiate backpacks
+	 */
 	NamespacedKey uuidKey;
 
+	/**
+	 * Key of the backpack closed sprite
+	 */
+	NamespacedKey backpackSpriteKey;
+
+	/**
+	 * Key of the backpack open sprite
+	 */
+	NamespacedKey openBackpackSpriteKey;
+
+	/**
+	 * Pretty print name of the backpack
+	 */
 	String backpackName;
+
+	/**
+	 * Number of slots in the backpack
+	 */
 	int numSlots;
+
+	/**
+	 * Color of the backpack, defaults to red
+	 */
+	DyeColor backpackColor;
 
 	/**
 	 * Simple record to hold information about currently open backpacks
@@ -61,8 +90,11 @@ public abstract class AbstractBackpack extends AbstractItem {
 		this.backpackName = backpackName;
 		this.numSlots = numSlots;
 
-		backpackKey = new NamespacedKey(plugin, "backpack_" + id);
-		uuidKey = new NamespacedKey(plugin, "uuid_backpack" + id);
+		backpackKey = new NamespacedKey(plugin, "backpack_contents");
+		uuidKey = new NamespacedKey(plugin, "backpack_uuid");
+		backpackSpriteKey = new NamespacedKey(plugin, itemID);
+		openBackpackSpriteKey = new NamespacedKey(plugin, itemID + "_open");
+		backpackColor = DyeColor.RED;
 	}
 
 	@Override
@@ -70,7 +102,7 @@ public abstract class AbstractBackpack extends AbstractItem {
 		meta.displayName(Component.text(backpackName).decoration(TextDecoration.ITALIC, false));
 		meta.setMaxStackSize(1);
 
-		meta.setItemModel(NamespacedKey.fromString("paperbackpacks:backpack_small"));
+		meta.setItemModel(backpackSpriteKey);
 
 		return meta;
 	}
@@ -97,7 +129,7 @@ public abstract class AbstractBackpack extends AbstractItem {
 		String id = pdcv.get(uuidKey, PersistentDataType.STRING);
 
 		ItemMeta meta = itemStack.getItemMeta();
-		meta.setItemModel(NamespacedKey.fromString("paperbackpacks:backpack_small_open"));
+		meta.setItemModel(openBackpackSpriteKey);
 		CustomModelDataComponent model = meta.getCustomModelDataComponent();
 		model.setColors(List.of(DyeColor.RED.getColor()));
 		meta.setCustomModelDataComponent(model);
@@ -183,13 +215,13 @@ public abstract class AbstractBackpack extends AbstractItem {
 
 		item.lore(contentLore);
 
+		// update the backpack sprite
 		ItemMeta meta = item.getItemMeta();
-		meta.setItemModel(NamespacedKey.fromString("paperbackpacks:backpack_small"));
+		meta.setItemModel(backpackSpriteKey);
 		CustomModelDataComponent model = meta.getCustomModelDataComponent();
 		model.setColors(List.of(DyeColor.RED.getColor()));
 		meta.setCustomModelDataComponent(model);
 		item.setItemMeta(meta);
-
 
 		byte[] serialized = ItemStack.serializeItemsAsBytes(contents);
 		item.editPersistentDataContainer(pdc ->
