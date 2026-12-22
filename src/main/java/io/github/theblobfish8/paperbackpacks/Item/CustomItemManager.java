@@ -2,7 +2,6 @@ package io.github.theblobfish8.paperbackpacks.Item;
 
 import io.github.theblobfish8.paperbackpacks.Item.Items.Backpack_Large;
 import io.github.theblobfish8.paperbackpacks.Item.Items.Backpack_Small;
-import io.github.theblobfish8.paperbackpacks.Item.Items.Wand;
 import io.github.theblobfish8.paperbackpacks.PaperBackpacks;
 import org.bukkit.inventory.Recipe;
 
@@ -35,7 +34,6 @@ public class CustomItemManager {
 
 		// ADD ITEMS HERE ==============================================================================================
 		registerHandler(
-				new Wand(plugin),
 				new Backpack_Small(plugin),
 				new Backpack_Large(plugin)
 		);
