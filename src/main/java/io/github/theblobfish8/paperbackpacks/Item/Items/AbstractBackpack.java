@@ -106,6 +106,7 @@ public abstract class AbstractBackpack extends AbstractItem {
 		return stack;
 	}
 
+	@SuppressWarnings("UnstableApiUsage")
 	@EventHandler
 	public void onInteract(PlayerInteractEvent event) {
 		Player player = event.getPlayer();
@@ -162,6 +163,7 @@ public abstract class AbstractBackpack extends AbstractItem {
 	 */
 	public abstract InventoryView createInventoryView(Player player);
 
+	@SuppressWarnings("UnstableApiUsage")
 	@EventHandler
 	public void onInventoryClose(InventoryCloseEvent event) {
 		// if there are no open backpacks, clearly return
@@ -300,6 +302,7 @@ public abstract class AbstractBackpack extends AbstractItem {
 
 	protected abstract void CustomCrafting(PrepareItemCraftEvent event);
 
+	@SuppressWarnings("UnstableApiUsage")
 	@EventHandler
 	public void onPrepareCraft(PrepareItemCraftEvent event) {
 		// allow children to override the crafting event without messing up backpack coloring

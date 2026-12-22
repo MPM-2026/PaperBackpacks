@@ -18,6 +18,7 @@ public class Backpack_Small extends AbstractBackpack {
 		super(plugin, "small", "Small Backpack", 27, Material.STICK);
 	}
 
+	@SuppressWarnings("UnstableApiUsage")
 	@Override
 	public InventoryView createInventoryView(Player player) {
 		return MenuType.GENERIC_9X3.builder()

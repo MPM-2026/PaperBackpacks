@@ -21,6 +21,7 @@ public class Backpack_Large extends AbstractBackpack {
 	}
 
 
+	@SuppressWarnings("UnstableApiUsage")
 	@Override
 	public InventoryView createInventoryView(Player player) {
 		return MenuType.GENERIC_9X6.builder()
