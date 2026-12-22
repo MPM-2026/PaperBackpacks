@@ -11,10 +11,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Tag;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.inventory.ClickType;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryCloseEvent;
-import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.*;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -58,11 +55,6 @@ public abstract class AbstractBackpack extends AbstractItem {
 	int numSlots;
 
 	/**
-	 * Color of the backpack, defaults to red
-	 */
-	DyeColor backpackColor;
-
-	/**
 	 * Simple record to hold information about currently open backpacks
 	 *
 	 * @param slot slot number the backpack is in
@@ -94,7 +86,6 @@ public abstract class AbstractBackpack extends AbstractItem {
 		uuidKey = new NamespacedKey(plugin, "backpack_uuid");
 		backpackSpriteKey = new NamespacedKey(plugin, itemID);
 		openBackpackSpriteKey = new NamespacedKey(plugin, itemID + "_open");
-		backpackColor = DyeColor.RED;
 	}
 
 	@Override
@@ -131,7 +122,6 @@ public abstract class AbstractBackpack extends AbstractItem {
 		ItemMeta meta = itemStack.getItemMeta();
 		meta.setItemModel(openBackpackSpriteKey);
 		CustomModelDataComponent model = meta.getCustomModelDataComponent();
-		model.setColors(List.of(DyeColor.RED.getColor()));
 		meta.setCustomModelDataComponent(model);
 		itemStack.setItemMeta(meta);
 
@@ -219,7 +209,6 @@ public abstract class AbstractBackpack extends AbstractItem {
 		ItemMeta meta = item.getItemMeta();
 		meta.setItemModel(backpackSpriteKey);
 		CustomModelDataComponent model = meta.getCustomModelDataComponent();
-		model.setColors(List.of(DyeColor.RED.getColor()));
 		meta.setCustomModelDataComponent(model);
 		item.setItemMeta(meta);
 
@@ -307,6 +296,69 @@ public abstract class AbstractBackpack extends AbstractItem {
 				return;
 			}
 		}
+	}
+
+	protected abstract void CustomCrafting(PrepareItemCraftEvent event);
+
+	@EventHandler
+	public void onPrepareCraft(PrepareItemCraftEvent event) {
+		// allow children to override the crafting event without messing up backpack coloring
+		CustomCrafting(event);
+
+		if (!(event.getRecipe() instanceof ShapelessRecipe recipe)) return;
+
+		NamespacedKey recipeKey = new NamespacedKey(plugin, itemID + "_dyed");
+		if (!recipe.getKey().equals(recipeKey)) return;
+
+		CraftingInventory inventory = event.getInventory();
+
+		DyeColor newColor = null;
+		ItemStack backpack = null;
+
+		// filter out any recipes that don't have a dye and backpack
+		for (ItemStack item : inventory.getMatrix()) {
+			if (item == null || item.isEmpty()) continue;
+
+			if (Tag.ITEMS_DYES.isTagged(item.getType())) {
+				newColor = DyeColor.valueOf(item.getType().name().replace("_DYE", ""));
+			}
+
+			if (isApplicable(item)) {
+				backpack = item;
+			}
+		}
+
+		if (newColor == null || backpack == null) {
+			inventory.setResult(null);
+			return;
+		}
+
+		ItemStack result = backpack.clone();
+		result.setAmount(1);
+
+		ItemMeta meta = result.getItemMeta();
+		CustomModelDataComponent model = meta.getCustomModelDataComponent();
+		// set the color
+		model.setColors(List.of(newColor.getColor()));
+		meta.setCustomModelDataComponent(model);
+
+		result.setItemMeta(meta);
+		inventory.setResult(result);
+	}
+
+	protected abstract List<Recipe> generateCraftingRecipes();
+
+	@Override
+	protected List<Recipe> generateRecipes() {
+		List<Recipe> recipes = new ArrayList<>(generateCraftingRecipes());
+
+		// add a recipe that allows any dye color
+		ShapelessRecipe dyeRecipe = new ShapelessRecipe(new NamespacedKey(plugin, itemID + "_dyed"), createRecipeTemplate());
+		dyeRecipe.addIngredient(new RecipeChoice.MaterialChoice(Tag.ITEMS_DYES));
+		dyeRecipe.addIngredient(createRecipeTemplate().getType());
+		recipes.add(dyeRecipe);
+
+		return recipes;
 	}
 
 	/**

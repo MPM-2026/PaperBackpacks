@@ -4,7 +4,6 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.persistence.PersistentDataType;
@@ -30,7 +29,7 @@ public class Backpack_Large extends AbstractBackpack {
 	}
 
 	@Override
-	protected List<Recipe> generateRecipes() {
+	protected List<Recipe> generateCraftingRecipes() {
 		ShapedRecipe recipe = new ShapedRecipe(new NamespacedKey(plugin, itemID + "_recipe"), createRecipeTemplate());
 		recipe.shape(
 				"SLS",
@@ -45,8 +44,8 @@ public class Backpack_Large extends AbstractBackpack {
 		return List.of(recipe);
 	}
 
-	@EventHandler
-	public void onPrepareCraft(PrepareItemCraftEvent event) {
+	@Override
+	public void CustomCrafting(PrepareItemCraftEvent event) {
 		if (!(event.getRecipe() instanceof ShapedRecipe recipe)) return;
 
 		NamespacedKey recipeKey = new NamespacedKey(plugin, itemID + "_recipe");
