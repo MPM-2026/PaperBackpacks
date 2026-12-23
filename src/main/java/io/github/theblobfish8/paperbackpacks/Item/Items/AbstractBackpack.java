@@ -23,10 +23,34 @@ import java.util.*;
 
 
 public abstract class AbstractBackpack extends AbstractItem {
+	/**
+	 * Backpack item key, same for every backpack
+	 */
 	NamespacedKey backpackKey;
+
+	/**
+	 * Backpack unique identifier, used to differentiate backpacks
+	 */
 	NamespacedKey uuidKey;
 
+	/**
+	 * Key of the backpack closed sprite
+	 */
+	NamespacedKey backpackSpriteKey;
+
+	/**
+	 * Key of the backpack open sprite
+	 */
+	NamespacedKey openBackpackSpriteKey;
+
+	/**
+	 * Pretty print name of the backpack
+	 */
 	String backpackName;
+
+	/**
+	 * Number of slots in the backpack
+	 */
 	int numSlots;
 
 	/**
@@ -57,8 +81,10 @@ public abstract class AbstractBackpack extends AbstractItem {
 		this.backpackName = backpackName;
 		this.numSlots = numSlots;
 
-		backpackKey = new NamespacedKey(plugin, "backpack_" + id);
-		uuidKey = new NamespacedKey(plugin, "uuid_backpack" + id);
+		backpackKey = new NamespacedKey(plugin, "backpack_contents");
+		uuidKey = new NamespacedKey(plugin, "backpack_uuid");
+		backpackSpriteKey = new NamespacedKey(plugin, itemID);
+		openBackpackSpriteKey = new NamespacedKey(plugin, itemID + "_open");
 	}
 
 	@Override
@@ -66,7 +92,7 @@ public abstract class AbstractBackpack extends AbstractItem {
 		meta.displayName(Component.text(backpackName).decoration(TextDecoration.ITALIC, false));
 		meta.setMaxStackSize(1);
 
-		meta.setItemModel(NamespacedKey.fromString("paperbackpacks:backpack_small"));
+		meta.setItemModel(backpackSpriteKey);
 
 		return meta;
 	}
@@ -79,6 +105,7 @@ public abstract class AbstractBackpack extends AbstractItem {
 		return stack;
 	}
 
+	@SuppressWarnings("UnstableApiUsage")
 	@EventHandler
 	public void onInteract(PlayerInteractEvent event) {
 		Player player = event.getPlayer();
@@ -93,9 +120,8 @@ public abstract class AbstractBackpack extends AbstractItem {
 		String id = pdcv.get(uuidKey, PersistentDataType.STRING);
 
 		ItemMeta meta = itemStack.getItemMeta();
-		meta.setItemModel(NamespacedKey.fromString("paperbackpacks:backpack_small_open"));
+		meta.setItemModel(openBackpackSpriteKey);
 		CustomModelDataComponent model = meta.getCustomModelDataComponent();
-		model.setColors(List.of(DyeColor.RED.getColor()));
 		meta.setCustomModelDataComponent(model);
 		itemStack.setItemMeta(meta);
 
@@ -136,6 +162,7 @@ public abstract class AbstractBackpack extends AbstractItem {
 	 */
 	public abstract InventoryView createInventoryView(Player player);
 
+	@SuppressWarnings("UnstableApiUsage")
 	@EventHandler
 	public void onInventoryClose(InventoryCloseEvent event) {
 		// if there are no open backpacks, clearly return
@@ -179,13 +206,12 @@ public abstract class AbstractBackpack extends AbstractItem {
 
 		item.lore(contentLore);
 
+		// update the backpack sprite
 		ItemMeta meta = item.getItemMeta();
-		meta.setItemModel(NamespacedKey.fromString("paperbackpacks:backpack_small"));
+		meta.setItemModel(backpackSpriteKey);
 		CustomModelDataComponent model = meta.getCustomModelDataComponent();
-		model.setColors(List.of(DyeColor.RED.getColor()));
 		meta.setCustomModelDataComponent(model);
 		item.setItemMeta(meta);
-
 
 		byte[] serialized = ItemStack.serializeItemsAsBytes(contents);
 		item.editPersistentDataContainer(pdc ->
@@ -321,6 +347,70 @@ public abstract class AbstractBackpack extends AbstractItem {
 		if (event.getDestination().getType() != InventoryType.SHULKER_BOX) return;
 
 		if (isBackpack(event.getItem())) event.setCancelled(true);
+	}
+
+	protected abstract void CustomCrafting(PrepareItemCraftEvent event);
+
+	@SuppressWarnings("UnstableApiUsage")
+	@EventHandler
+	public void onPrepareCraft(PrepareItemCraftEvent event) {
+		// allow children to override the crafting event without messing up backpack coloring
+		CustomCrafting(event);
+
+		if (!(event.getRecipe() instanceof ShapelessRecipe recipe)) return;
+
+		NamespacedKey recipeKey = new NamespacedKey(plugin, itemID + "_dyed");
+		if (!recipe.getKey().equals(recipeKey)) return;
+
+		CraftingInventory inventory = event.getInventory();
+
+		DyeColor newColor = null;
+		ItemStack backpack = null;
+
+		// filter out any recipes that don't have a dye and backpack
+		for (ItemStack item : inventory.getMatrix()) {
+			if (item == null || item.isEmpty()) continue;
+
+			if (Tag.ITEMS_DYES.isTagged(item.getType())) {
+				newColor = DyeColor.valueOf(item.getType().name().replace("_DYE", ""));
+			}
+
+			if (isApplicable(item)) {
+				backpack = item;
+			}
+		}
+
+		if (newColor == null || backpack == null) {
+			inventory.setResult(null);
+			return;
+		}
+
+		ItemStack result = backpack.clone();
+		result.setAmount(1);
+
+		ItemMeta meta = result.getItemMeta();
+		CustomModelDataComponent model = meta.getCustomModelDataComponent();
+		// set the color
+		model.setColors(List.of(newColor.getColor()));
+		meta.setCustomModelDataComponent(model);
+
+		result.setItemMeta(meta);
+		inventory.setResult(result);
+	}
+
+	protected abstract List<Recipe> generateCraftingRecipes();
+
+	@Override
+	protected List<Recipe> generateRecipes() {
+		List<Recipe> recipes = new ArrayList<>(generateCraftingRecipes());
+
+		// add a recipe that allows any dye color
+		ShapelessRecipe dyeRecipe = new ShapelessRecipe(new NamespacedKey(plugin, itemID + "_dyed"), createRecipeTemplate());
+		dyeRecipe.addIngredient(new RecipeChoice.MaterialChoice(Tag.ITEMS_DYES));
+		dyeRecipe.addIngredient(createRecipeTemplate().getType());
+		recipes.add(dyeRecipe);
+
+		return recipes;
 	}
 
 	/**

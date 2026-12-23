@@ -4,6 +4,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.MenuType;
 import org.bukkit.inventory.Recipe;
@@ -17,6 +18,7 @@ public class Backpack_Small extends AbstractBackpack {
 		super(plugin, "small", "Small Backpack", 27, Material.STICK);
 	}
 
+	@SuppressWarnings("UnstableApiUsage")
 	@Override
 	public InventoryView createInventoryView(Player player) {
 		return MenuType.GENERIC_9X3.builder()
@@ -25,7 +27,12 @@ public class Backpack_Small extends AbstractBackpack {
 	}
 
 	@Override
-	protected List<Recipe> generateRecipes() {
+	protected void CustomCrafting(PrepareItemCraftEvent event) {
+		// unused for small backpacks
+	}
+
+	@Override
+	protected List<Recipe> generateCraftingRecipes() {
 		ShapedRecipe recipe = new ShapedRecipe(new NamespacedKey(plugin, itemID + "_recipe"), createRecipeTemplate());
 		recipe.shape(
 				"SLS",
