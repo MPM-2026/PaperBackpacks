@@ -5,9 +5,7 @@ import io.papermc.paper.persistence.PersistentDataContainerView;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import org.bukkit.DyeColor;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
+import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.inventory.*;
@@ -303,7 +301,7 @@ public abstract class AbstractBackpack extends AbstractItem {
 			}
 		}
 	}
-	
+
 	@EventHandler
 	public void onBundleClick(InventoryClickEvent event) {
 		// handle all the cases of bundles
@@ -354,13 +352,25 @@ public abstract class AbstractBackpack extends AbstractItem {
 	@SuppressWarnings("UnstableApiUsage")
 	@EventHandler
 	public void onPrepareCraft(PrepareItemCraftEvent event) {
+		Recipe recipe = event.getRecipe();
+		if (recipe == null) return;
+
+		if (!(recipe instanceof Keyed keyed) || !keyed.getKey().getNamespace().equals(plugin.getName().toLowerCase(Locale.ROOT))) {
+			for (ItemStack item : event.getInventory().getMatrix()) {
+				if (isBackpack(item)) {
+					event.getInventory().setResult(null);
+					return;
+				}
+			}
+		}
+
 		// allow children to override the crafting event without messing up backpack coloring
 		CustomCrafting(event);
 
-		if (!(event.getRecipe() instanceof ShapelessRecipe recipe)) return;
+		if (!(event.getRecipe() instanceof ShapelessRecipe shapelessRecipe)) return;
 
 		NamespacedKey recipeKey = new NamespacedKey(plugin, itemID + "_dyed");
-		if (!recipe.getKey().equals(recipeKey)) return;
+		if (!shapelessRecipe.getKey().equals(recipeKey)) return;
 
 		CraftingInventory inventory = event.getInventory();
 

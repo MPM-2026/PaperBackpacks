@@ -1,5 +1,8 @@
 package io.github.theblobfish8.paperbackpacks;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -7,6 +10,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -19,7 +23,7 @@ import java.util.UUID;
 /**
  * Sends the resource pack to players when they join and logs the result.
  * <p>
- * stolen from AnythingSandwich
+ * stolen and adapted from AnythingSandwich
  */
 final class ResourcePackListener implements Listener {
 
@@ -28,12 +32,7 @@ final class ResourcePackListener implements Listener {
 	private static final UUID PACK_ID =
 			UUID.fromString("89343cec-52f8-4cd1-bac1-696dad76e4cd");
 
-	// Direct download link to the zip (see the GitHub steps).
-	private static final String PACK_URL =
-			"https://raw.githubusercontent.com/MPM-2026/PaperBackpacksResourcePack/refs/heads/main/PaperBackpacks.zip";
-
-	// SHA-1 of that exact zip, as 40 hex characters (lowercase, no spaces).
-//	private static final String PACK_SHA1 = "e4ed901c355775c627a526c695bfdedf7d3bc70f";
+	private static final String REPO_URL = "https://api.github.com/repos/MPM-2026/PaperBackpacksResourcePack/releases/latest";
 
 	// Text shown on the download screen.
 	private static final String PROMPT = "Download the backpack pack to see custom items instead of just sticks for backpacks";
@@ -49,15 +48,52 @@ final class ResourcePackListener implements Listener {
 
 	private final PaperBackpacks plugin;
 
+	private String packUrl = "";
+
 	public ResourcePackListener(PaperBackpacks plugin) {
 		this.plugin = plugin;
 
-		// Hash the pack off the main thread so a slow download can't freeze the server.
+		packUrl = getDownloadUrl();
 		Bukkit.getScheduler().runTaskAsynchronously(plugin, this::computeHash);
 	}
 
 	/**
-	 * Downloads the zip from PACK_URL and stores its SHA-1. Runs asynchronously.
+	 * Gets the artifact download url from the latest github release
+	 *
+	 * @return the URL of the resource pack
+	 */
+	private String getDownloadUrl() {
+		try {
+			HttpClient client = HttpClient.newBuilder()
+					.followRedirects(HttpClient.Redirect.NORMAL)
+					.build();
+
+			HttpRequest request = HttpRequest.newBuilder(URI.create(REPO_URL)).GET().build();
+			HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+			if (response.statusCode() != 200) {
+				plugin.getLogger().severe(PACK_NAME + " failed to get github release json " + response.statusCode());
+				return "";
+			}
+
+			JsonObject release = JsonParser.parseString(response.body()).getAsJsonObject();
+
+			JsonArray assets = release.getAsJsonArray("assets");
+			if (assets == null || assets.size() != 1) {
+				throw new IOException("wrong number of found assets");
+			}
+
+			return assets.get(0).getAsJsonObject().get("browser_download_url").getAsString();
+
+		} catch (Exception e) {
+			plugin.getLogger().severe(PACK_NAME + " Failed to get download url " + e.getMessage());
+			return "";
+
+		}
+	}
+
+	/**
+	 * Downloads the zip from packURL and stores its SHA-1. Runs asynchronously.
 	 */
 	private void computeHash() {
 		try {
@@ -65,7 +101,7 @@ final class ResourcePackListener implements Listener {
 			HttpClient client = HttpClient.newBuilder()
 					.followRedirects(HttpClient.Redirect.NORMAL)
 					.build();
-			HttpRequest request = HttpRequest.newBuilder(URI.create(PACK_URL)).GET().build();
+			HttpRequest request = HttpRequest.newBuilder(URI.create(packUrl)).GET().build();
 			HttpResponse<InputStream> response =
 					client.send(request, HttpResponse.BodyHandlers.ofInputStream());
 
@@ -99,7 +135,7 @@ final class ResourcePackListener implements Listener {
 			return;
 		}
 		Player player = event.getPlayer();
-		player.addResourcePack(PACK_ID, PACK_URL, hash, PROMPT, REQUIRED);
+		player.addResourcePack(PACK_ID, packUrl, hash, PROMPT, REQUIRED);
 	}
 
 	/**
