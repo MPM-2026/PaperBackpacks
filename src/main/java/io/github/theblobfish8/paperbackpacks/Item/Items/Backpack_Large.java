@@ -85,6 +85,7 @@ public class Backpack_Large extends AbstractBackpack {
 		// set the color
 		model.setColors(center.getItemMeta().getCustomModelDataComponent().getColors());
 		meta.setCustomModelDataComponent(model);
+		result.setItemMeta(meta);
 
 		result.lore(center.lore());
 		inventory.setResult(result);
