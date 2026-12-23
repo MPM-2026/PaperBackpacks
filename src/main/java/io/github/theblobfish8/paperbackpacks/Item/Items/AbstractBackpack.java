@@ -8,13 +8,9 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Tag;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.inventory.ClickType;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryCloseEvent;
-import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.*;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -199,6 +195,17 @@ public abstract class AbstractBackpack extends AbstractItem {
 		activeSessions.remove(event.getInventory());
 	}
 
+	public boolean isBackpack(ItemStack item) {
+		if (item == null || !item.hasItemMeta()) return false;
+
+		String id = item.getItemMeta()
+				.getPersistentDataContainer()
+				.get(new NamespacedKey(plugin, "item_id"),
+						PersistentDataType.STRING);
+
+		return id != null && id.startsWith("backpack_");
+	}
+
 	@EventHandler
 	public void onInventoryClick(InventoryClickEvent event) {
 		InventoryView backpack = event.getView();
@@ -218,11 +225,8 @@ public abstract class AbstractBackpack extends AbstractItem {
 
 		ItemStack movedItem = getMovedItem(event, backpack);
 
-		// if attempting to put a shulker box or bundle in the backpack, cancel the move to prevent recursion and chunk banning
-		if (movedItem != null &&
-				(isApplicable(movedItem) ||
-						Tag.ITEMS_BUNDLES.isTagged(movedItem.getType()) ||
-						Tag.SHULKER_BOXES.isTagged(movedItem.getType())))
+		// if attempting to put a backpack in a backpack, cancel the move
+		if (isBackpack(movedItem))
 			event.setCancelled(true);
 	}
 
@@ -257,12 +261,9 @@ public abstract class AbstractBackpack extends AbstractItem {
 		Session session = activeSessions.get(view.getTopInventory());
 		if (session == null) return;
 
-		// true if attempting to drag a backpack, shulker box, or a bundle
+		// true if attempting to drag a backpack
 		Player player = (Player) event.getWhoClicked();
 		ItemStack draggedItem = event.getOldCursor();
-		boolean forbidden = isApplicable(draggedItem)
-				|| Tag.ITEMS_BUNDLES.isTagged(draggedItem.getType())
-				|| Tag.SHULKER_BOXES.isTagged(draggedItem.getType());
 
 		// cancel all of the illegal drag events
 		for (int rawSlot : event.getRawSlots()) {
@@ -270,11 +271,56 @@ public abstract class AbstractBackpack extends AbstractItem {
 					&& view.convertSlot(rawSlot) == session.slot();
 			boolean insideBackpack = rawSlot < view.getTopInventory().getSize();
 
-			if (openBackpackSlot || (insideBackpack && forbidden)) {
+			if (openBackpackSlot || (insideBackpack && isBackpack(draggedItem))) {
 				event.setCancelled(true);
 				return;
 			}
 		}
+	}
+	
+	@EventHandler
+	public void onBundleClick(InventoryClickEvent event) {
+		// handle all the cases of bundles
+		ItemStack movedItem = switch (event.getAction()) {
+			case PICKUP_ALL_INTO_BUNDLE, PICKUP_SOME_INTO_BUNDLE -> event.getCurrentItem();
+			case PLACE_ALL_INTO_BUNDLE, PLACE_SOME_INTO_BUNDLE -> event.getCursor();
+			default -> null;
+		};
+
+		if (isBackpack(movedItem)) event.setCancelled(true);
+	}
+
+	@EventHandler
+	public void onShulkerClick(InventoryClickEvent event) {
+		InventoryView view = event.getView();
+
+		if (view.getTopInventory().getType() != InventoryType.SHULKER_BOX) return;
+
+		ItemStack movedItem = getMovedItem(event, view);
+
+		if (isBackpack(movedItem)) event.setCancelled(true);
+	}
+
+	@EventHandler
+	public void onShulkerDrag(InventoryDragEvent event) {
+		Inventory top = event.getView().getTopInventory();
+
+		if (top.getType() != InventoryType.SHULKER_BOX) return;
+		if (!isBackpack(event.getOldCursor())) return;
+
+		for (int slot : event.getRawSlots()) {
+			if (slot < top.getSize()) {
+				event.setCancelled(true);
+				return;
+			}
+		}
+	}
+
+	@EventHandler
+	public void onShulkerTransfer(InventoryMoveItemEvent event) {
+		if (event.getDestination().getType() != InventoryType.SHULKER_BOX) return;
+
+		if (isBackpack(event.getItem())) event.setCancelled(true);
 	}
 
 	/**
