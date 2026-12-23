@@ -6,6 +6,8 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.inventory.*;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -45,6 +47,7 @@ public class Backpack_Large extends AbstractBackpack {
 		return List.of(recipe);
 	}
 
+	@SuppressWarnings("UnstableApiUsage")
 	@Override
 	public void CustomCrafting(PrepareItemCraftEvent event) {
 		if (!(event.getRecipe() instanceof ShapedRecipe recipe)) return;
@@ -76,6 +79,12 @@ public class Backpack_Large extends AbstractBackpack {
 					PersistentDataType.BYTE_ARRAY,
 					ItemStack.serializeItemsAsBytes(expanded)));
 		}
+
+		ItemMeta meta = result.getItemMeta();
+		CustomModelDataComponent model = meta.getCustomModelDataComponent();
+		// set the color
+		model.setColors(center.getItemMeta().getCustomModelDataComponent().getColors());
+		meta.setCustomModelDataComponent(model);
 
 		result.lore(center.lore());
 		inventory.setResult(result);
