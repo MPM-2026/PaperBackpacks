@@ -37,7 +37,7 @@ final class ResourcePackListener implements Listener {
 	// Text shown on the download screen.
 	private static final String PROMPT = "Download the backpack pack to see custom items instead of just sticks for backpacks";
 
-	private static final String PACK_NAME = "PaperBackpacks";
+	private static final String PACK_NAME = "PaperBackpacksPack";
 
 	// true = players who decline are disconnected. false = the pack is optional.
 	private static final boolean REQUIRED = true;
@@ -83,6 +83,7 @@ final class ResourcePackListener implements Listener {
 				throw new IOException("wrong number of found assets");
 			}
 
+			plugin.getLogger().info("Loading Resource Pack: " + PACK_NAME + " " + release.get("tag_name").getAsString());
 			return assets.get(0).getAsJsonObject().get("browser_download_url").getAsString();
 
 		} catch (Exception e) {
