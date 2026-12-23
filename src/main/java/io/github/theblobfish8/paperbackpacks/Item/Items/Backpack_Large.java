@@ -35,11 +35,12 @@ public class Backpack_Large extends AbstractBackpack {
 	protected List<Recipe> generateCraftingRecipes() {
 		ShapedRecipe recipe = new ShapedRecipe(new NamespacedKey(plugin, itemID + "_recipe"), createRecipeTemplate());
 		recipe.shape(
-				"SLS",
+				"SCS",
 				"SBS",
 				"LLL"
 		);
 
+		recipe.setIngredient('C', Material.CHEST);
 		recipe.setIngredient('S', Material.STRING);
 		recipe.setIngredient('B', backpackSmall.createRecipeTemplate().getType());
 		recipe.setIngredient('L', Material.LEATHER);
