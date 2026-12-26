@@ -41,6 +41,10 @@ public abstract class AbstractBackpack extends AbstractItem {
 	 */
 	NamespacedKey openBackpackSpriteKey;
 
+	NamespacedKey legacyBackpackKey;
+
+	NamespacedKey legacyUuidKey;
+
 	/**
 	 * Pretty print name of the backpack
 	 */
@@ -81,6 +85,10 @@ public abstract class AbstractBackpack extends AbstractItem {
 
 		backpackKey = new NamespacedKey(plugin, "backpack_contents");
 		uuidKey = new NamespacedKey(plugin, "backpack_uuid");
+
+		legacyBackpackKey = new NamespacedKey(plugin, "backpack_" + id);
+		legacyUuidKey = new NamespacedKey(plugin, "uuid_backpack" + id);
+
 		backpackSpriteKey = new NamespacedKey(plugin, itemID);
 		openBackpackSpriteKey = new NamespacedKey(plugin, itemID + "_open");
 	}
@@ -103,6 +111,31 @@ public abstract class AbstractBackpack extends AbstractItem {
 		return stack;
 	}
 
+	protected void migrateBackpack(ItemStack item) {
+		PersistentDataContainerView veiw = item.getPersistentDataContainer();
+
+		// only apply to old backpacks
+		if (!veiw.has(legacyBackpackKey) && !veiw.has(legacyUuidKey)) {
+			return;
+		}
+
+		item.editPersistentDataContainer(pdc -> {
+			if (pdc.has(legacyBackpackKey, PersistentDataType.BYTE_ARRAY) && !pdc.has(backpackKey)) {
+				byte[] contents = pdc.get(legacyBackpackKey, PersistentDataType.BYTE_ARRAY);
+
+				pdc.set(backpackKey, PersistentDataType.BYTE_ARRAY, contents);
+				pdc.remove(legacyBackpackKey);
+			}
+
+			if (pdc.has(legacyUuidKey, PersistentDataType.STRING) && !pdc.has(uuidKey)) {
+				String uuid = pdc.get(legacyUuidKey, PersistentDataType.STRING);
+
+				pdc.set(uuidKey, PersistentDataType.STRING, uuid);
+				pdc.remove(legacyUuidKey);
+			}
+		});
+	}
+
 	@SuppressWarnings("UnstableApiUsage")
 	@EventHandler
 	public void onInteract(PlayerInteractEvent event) {
@@ -113,6 +146,8 @@ public abstract class AbstractBackpack extends AbstractItem {
 		if (itemStack == null) return;
 		if (!event.getAction().isRightClick()) return;
 		if (!isApplicable(itemStack)) return;
+
+		migrateBackpack(itemStack);
 
 		PersistentDataContainerView pdcv = itemStack.getPersistentDataContainer();
 		String id = pdcv.get(uuidKey, PersistentDataType.STRING);
